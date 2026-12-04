@@ -1,0 +1,48 @@
+name: Part B - Hash Table Tests
+
+on: [push, workflow_dispatch]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test LinearProbingTable
+        run: |
+          python - <<'PY'
+          from a3 import LinearProbingTable
+
+          t = LinearProbingTable()
+          assert t.capacity() == 32
+          assert len(t) == 0
+          assert t.insert(1, "A") == True
+          assert t.insert(33, "B") == True
+          assert t.insert(1, "C") == False
+          assert t.search(33) == "B"
+          assert t.modify(33, "C") == True
+          assert t.search(33) == "C"
+          assert t.remove(1) == True
+          assert t.search(33) == "C"
+          assert t.search(1) is None
+          assert t.remove(1) == False
+          assert t.modify(1, "D") == False
+          assert len(t) == 1
+
+          t = LinearProbingTable()
+          for i in range(23):
+              assert t.insert(i, i) == True
+
+          assert t.capacity() == 64
+          assert len(t) == 23
+
+          for i in range(23):
+              assert t.search(i) == i
+
+          print("All Part B tests passed")
+          PY
